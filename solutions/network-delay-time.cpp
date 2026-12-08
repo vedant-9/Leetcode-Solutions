@@ -1,19 +1,37 @@
-// https://leetcode.com/problems/network-delay-time
-
 class Solution {
 public:
     int networkDelayTime(vector<vector<int>>& times, int n, int k) {
-        vector<int> dist(n+1,1e9);
-        dist[k]=0;
-        for(int i=0;i<n;i++) {
-            for(auto e:times) {
-                int u=e[0],v=e[1],w=e[2];
-                if(dist[u]+w<dist[v]) dist[v]=dist[u]+w;
+        vector<vector<pair<int,int>>> adj(n+1);
+        for (auto& t : times) {
+            int u = t[0], v = t[1], w = t[2];
+            adj[u].push_back({v, w});
+        }
+        
+        priority_queue<pair<int, int>, vector<pair<int,int>>, greater<pair<int,int>>> pq;
+        vector<int> dist(n+1, INT_MAX);
+
+        pq.push({0, k});
+        dist[k] = 0; 
+        
+        while(!pq.empty()) {
+            auto [d,u] = pq.top(); pq.pop();
+            if(d > dist[u]) continue;
+            for(auto [v,w]: adj[u]) {
+                if (dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                    pq.push({dist[v], v});
+                }             
             }
         }
-        int mx = INT_MIN;
-        for(int i=1;i<=n;i++) mx=max(mx,dist[i]);
-        if(mx>=1e9) mx=-1;
-        return mx;
+        
+        int maxTime = 0;
+        for (int i = 1; i <= n; ++i) {
+            if (dist[i] == INT_MAX) return -1;
+            maxTime = max(maxTime, dist[i]);
+        }
+        
+        return maxTime;
+        
+        return -1;
     }
 };
